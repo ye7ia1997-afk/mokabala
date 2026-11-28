@@ -221,7 +221,7 @@ const EN_ERRORS=[
  {re:/\bpeople (is|was)\b/i,fix:'«people is/was» → الصح: «people are/were»'},
  {re:/\b\d+ (year|month|day|hour|week|customer|call|dollar|pound)\b/i,fix:'بعد الرقم لازم الجمع: «5 years» مش «5 year»'},
  {re:/\b(don't|dont|doesn't|doesnt|didn't|didnt) [a-z']+ (never|nothing|nobody)\b/i,fix:'النفي مرة واحدة بس: «I don\'t ever» أو «I never»، مش الاتنين مع بعض'},
- {re:/\b(i|you|we|they) was\b/i,fix:'«I/you/we/they was» → الصح: «were» (مع I: «I was» صح)'},
+ {re:/\b(you|we) was\b/i,fix:'«you/we was» → الصح: «were»'},
  {re:/\bmore (easy|fast|big|cheap|good)\b/i,fix:'المقارنة بـ er: «easier/faster/bigger/cheaper»، و«good» بتبقى «better»'}
 ];
 const AR_ERRORS=[
