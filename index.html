@@ -192,7 +192,6 @@ function matchSignal(s,t){
 function snippetAround(t,re){const m=re.exec(t);if(!m)return null;const a=Math.max(0,m.index-22),b=Math.min(t.length,m.index+m[0].length+22);return(a>0?'…':'')+t.slice(a,b).replace(/\s+/g,' ').trim()+(b<t.length?'…':'');}
 const STRUCTURED_RE={ar:/أول|الأول|أولًا|بعدين|وبعدين|في الآخر|وأخير/,en:/\b(first|firstly|then|after that|next|finally|lastly|because)\b/i};
 const NUMBERS_RE={ar:/\d|مكالمة|مكالمات|عميل في اليوم|سنة|شهور|٪|%/,en:/\d|%|years?|months?|days?|customers? a day|per day|calls? a day/i};
-const FILLER_RE={ar:/(يعني|يعنى|إيه|آه|اه|أمم|امم|بصراحة)/g,en:/\b(um+|uh+|erm?|ah+|like|you know|basically|actually)\b/gi};
 const EN_ERRORS=[
  {re:/\bpeoples\b/i,fix:'«peoples» → الصح: «people» (مش بتتجمع)'},
  {re:/\bmore better\b/i,fix:'«more better» → الصح: «better»'},
@@ -230,27 +229,75 @@ function findErrors(t,track){
  if(m) errs.push(`كلمة متكررة ورا بعض: «${m[1]} ${m[1]}»`);
  return errs;
 }
-function computeDelivery(answer,vs,track){
+// ---- NEW: expanded fillers ----
+const FILLER_RE={ar:/(يعني|يعنى|إيه|آه|اه|أمم|امم|بصراحة)/g,en:/\b(um+|uh+|erm?|ah+|eh+|mm+|hmm+|like|you know|you see|i mean|basically|actually)\b/gi};
+const COMMON_EN=new Set(("a an the i you he she it we they me him her us them my your his its our their this that these those am is are was were be been being have has had having do does did doing will would shall should can could may might must ought i'd i'm i'll i've you're it's don't doesn't didn't won't wouldn't can't couldn't isn't aren't wasn't weren't to of in for on with at by from up about into over after under above between out off again further then once here there when where why how all any both each few more most other some such no nor not only own same so than too very just and but if or because as until while during before below beside against through among along behind beyond near down inside outside within without across around toward towards towards go goes going went gone come comes coming came get gets getting got make makes making made take takes taking took know knows knowing knew think thinks thinking thought say says said see sees saw seen want wants wanted like likes liked work works working worked call calls called customer customers service people problem problems time day days year years month months week weeks money phone help helps helping helped need needs needed give gives gave given tell tells told ask asks asked answer answers answered speak speaks spoke spoken talk talks talked listen listens listened understand understands understood thank thanks please sorry yes okay ok hi hello name job jobs company experience graduated college university faculty student school good great bad happy angry calm fix fixed check checked system bill refund supervisor manager team pressure english arabic language communication fast learn learned quickly new old first last next finally then after before because when so but also very really now today tomorrow yesterday week minute minutes hour hours sure right wrong important nice fine well much many little big small long short high low young old early late hard easy free busy full open close closed same different every always never sometimes usually often soon later again still even ever already yet almost enough together alone myself yourself himself herself itself ourselves themselves one two three four five six seven eight nine ten twenty thirty forty fifty hundred thousand").split(/\s+/));
+function repeatHits(t){
+ const out=[];let m;
+ const re=/\b([a-zA-Z\u0621-\u064A']{1,15})\s+\1\b/gi;
+ while((m=re.exec(t)))out.push(m[1]+' '+m[1]);
+ return out;
+}
+function elongHits(t){const out=[];let m;const re=/\b\w*([a-zA-Z])\1{2,}\w*\b/g;while((m=re.exec(t)))out.push(m[0]);return out;}
+function analyzeFluency(answer,vs,track){
  if(!vs.used)return null;
  const wc=words(answer),mins=(vs.lastAt-vs.firstAt)/60000;
  const fillers=(answer.match(FILLER_RE[track])||[]).length;
- const clarity=vs.confN>0?Math.round((vs.confSum/vs.confN)*100):null;
- if(wc<6||mins<6/60)return{score:null,wpm:0,fillers,pauses:vs.pauses,clarity,insufficient:true,notes:['التسجيل كان قصير جدًا عشان نقيس طريقة الكلام. جرب تجاوب بصوتك بجمل كاملة.']};
+ const reps=repeatHits(answer),elongs=elongHits(answer);
+ const hes=fillers+reps.length+elongs.length;
+ const per100=wc?Math.round(hes/wc*1000)/10:0;
+ if(wc<6||mins<6/60)return{score:null,wpm:0,fillers,pauses:vs.pauses,hesitations:hes,insufficient:true,notes:['التسجيل كان قصير جدًا عشان نقيس طلاقة الكلام. جرب تجاوب بصوتك بجمل كاملة.']};
  const wpm=Math.round(wc/mins),notes=[];let pacePts;
  if(wpm>=90&&wpm<=150){pacePts=3;notes.push(`سرعة كلامك مناسبة: ${wpm} كلمة في الدقيقة.`);}
  else if(wpm<90){pacePts=wpm>=70?2:1;notes.push(`كلامك بطيء شوية: ${wpm} كلمة في الدقيقة. الطبيعي في المقابلة من 100 لـ 150.`);}
  else{pacePts=wpm<=175?2:1;notes.push(`كلامك سريع جدًا: ${wpm} كلمة في الدقيقة. خد نفس بين الجمل عشان الكلام يوضح.`);}
- const fpm=fillers/mins;let fillerPts;
- if(fillers===0){fillerPts=3;notes.push('مفيش كلمات حشو تقريبًا (um / يعني / you know). ده بيبين ثقة.');}
- else if(fpm<=3){fillerPts=2;notes.push(`كلمات حشو: ${fillers} مرة. لسه مقبول، بس قللها أكتر.`);}
- else{fillerPts=1;notes.push(`كلمات حشو كتير: ${fillers} مرة. دي بتضعف الانطباع، حط سكتة بدلها.`);}
+ let hesPts;
+ if(hes===0){hesPts=3;notes.push('مفيش حشو ولا تلعثم (um / يعني / تكرار كلمة). ده بيبين ثقة.');}
+ else if(per100<=3){hesPts=2;notes.push(`حشو وتلعثم: ${hes} مرة (${per100} لكل 100 كلمة). لسه مقبول، بس قللها أكتر.`);}
+ else if(per100<=8){hesPts=1;notes.push(`حشو وتلعثم: ${hes} مرة (${per100} لكل 100 كلمة). دي نسبة عالية وبتضعف الانطباع.`);}
+ else{hesPts=0;notes.push(`حشو وتلعثم كتير جدًا: ${hes} مرة (${per100} لكل 100 كلمة). اتمرن على الجملة في دماغك الأول وبعدين اتكلم.`);}
+ if(reps.length)notes.push(`تكرار ورا بعض: «${reps.slice(0,3).join('»، «')}» — التكرار ده بيبين تردد. وقفة قصيرة أحسن من إعادة الكلمة.`);
+ if(elongs.length)notes.push(`مطّ في حروف: «${elongs.slice(0,3).join('»، «')}» — ده شكله تهتهة للي سامعك.`);
  let pausePts;
  if(vs.pauses===0){pausePts=2;notes.push('مفيش وقفات طويلة. كلامك ماشي بسلاسة.');}
  else if(vs.pauses<=2){pausePts=1;notes.push(`${vs.pauses} وقفة طويلة (أكتر من ثانيتين). حضّر أول جملة قبل ما تبدأ.`);}
  else{pausePts=0;notes.push(`${vs.pauses} وقفات طويلة. اتمرن على هيكل الإجابة عشان متقفش في النص.`);}
- let clarityPts=1;
- if(clarity!==null){if(clarity>=85)clarityPts=2;else if(clarity>=65)clarityPts=1;else clarityPts=0;notes.push(`وضوح النطق حسب تعرّف المتصفح على كلامك: ${clarity} من 100.`);}
- return{score:pacePts+fillerPts+pausePts+clarityPts,wpm,fillers,pauses:vs.pauses,clarity,insufficient:false,notes};
+ const sents=answer.split(/[.!?\n؟]+/).map(s=>s.trim()).filter(s=>words(s)>=2);
+ const avgSent=sents.length?wc/sents.length:wc;
+ let compPts;
+ if(wc>=20&&avgSent>=6){compPts=2;notes.push(`جملك كاملة ومرتبة (متوسط ${Math.round(avgSent)} كلمات للجملة).`);}
+ else if(wc>=10){compPts=1;notes.push('إجابتك قصيرة أو جملك متقطعة. جاوب بجمل كاملة فيها فاعل وفعل.');}
+ else{compPts=0;notes.push('كلمات قليلة جدًا. المقابلة محتاجة جمل كاملة مش كلمة ورد.');}
+ return{score:pacePts+hesPts+pausePts+compPts,wpm,fillers,pauses:vs.pauses,hesitations:hes,insufficient:false,notes};
+}
+function englishLevel(t){
+ const ws=t.toLowerCase().replace(/[^a-z'\s-]/g,' ').split(/\s+/).filter(w=>w&&/[a-z]/.test(w));
+ const total=ws.length;if(total<8)return null;
+ const uniq=new Set(ws);const ttr=Math.round(uniq.size/total*100);
+ const isErrWord=w=>EN_ERRORS.some(e=>{e.re.lastIndex=0;return e.re.test(w);});
+ const advWords=[...uniq].filter(w=>w.length>=6&&!COMMON_EN.has(w.replace(/'/g,''))&&!isErrWord(w));
+ const errs=findErrors(t,'en').length;
+ const errRate=Math.round(errs/total*1000)/10;
+ const sents=t.split(/[.!?\n]+/).map(s=>s.trim()).filter(s=>s.split(/\s+/).filter(Boolean).length>=2);
+ const avgLen=sents.length?Math.round(total/sents.length*10)/10:total;
+ const conn=(t.match(/\b(because|but|so|when|if|although|however|first|firstly|then|after that|next|finally|also|for example|in addition)\b/gi)||[]).length;
+ let pts=0;
+ if(errRate<=1)pts+=4;else if(errRate<=3)pts+=3;else if(errRate<=6)pts+=2;else if(errRate<=10)pts+=1;
+ if(advWords.length>=8||(ttr>=65&&total>=25))pts+=3;else if(advWords.length>=4||(ttr>=55&&total>=15))pts+=2;else if(ttr>=40)pts+=1;
+ if(avgLen>=12&&conn>=3)pts+=3;else if(avgLen>=8&&conn>=2)pts+=2;else if(avgLen>=5||conn>=1)pts+=1;
+ if(errRate>10)pts=Math.min(pts,3);
+ if(total<20)pts=Math.min(pts,4);
+ let band,ready;
+ if(pts>=9){band='قوي (تقريبًا B2–C1)';ready='لغتك جاهزة لمقابلة كول سنتر بالإنجليزي.';}
+ else if(pts>=7){band='فوق المتوسط (تقريبًا B1–B2)';ready='قريب من المطلوب. لو قللت الأخطاء القواعدية هتوصل بأمان.';}
+ else if(pts>=4){band='متوسط (تقريبًا A2–B1)';ready='محتاج تمرين قبل مقابلة بالإنجليزي. أغلب حسابات الكول سنتر الإنجليزي بتطلب B1 أو أكتر.';}
+ else{band='مبتدئ (تحت A2 تقريبًا)';ready='ابدأ بجمل قصيرة صحيحة قواعديًا، وبعدين زوّد التفاصيل.';}
+ const details=[
+  `القواعد: ${errs} خطأ لكل ${total} كلمة (${errRate} لكل 100). ${errRate<=1?'نظيف جدًا.':errRate<=3?'كويس، بس فيه أخطاء بتتكرر.':'أخطاء كتير — المقابلة الإنجليزي هتحاسب عليها.'}`,
+  `المفردات: ${uniq.size} كلمة مختلفة من أصل ${total}${advWords.length?`، منها ${advWords.length} كلمة متقدمة زي «${advWords.slice(0,3).join('»، «')}»`:'، وأغلبها كلمات بسيطة متكررة'}.`,
+  `الجمل: متوسط ${avgLen} كلمة للجملة، واستخدمت ${conn} رابط (because, first, then...). ${conn>=2?'الترابط كويس.':'زوّد الروابط عشان كلامك يبقى مرتب.'}`
+ ];
+ return{score:pts,of:10,band,ready,details};
 }
 function localScore(q,answer,track){
  const t=answer,wc=words(t);
@@ -359,7 +406,7 @@ function submit(){
  if(S.listening){try{S.recog&&S.recog.stop();}catch(e){}S.listening=false;}
  S.attempt++;
  const r=localScore(q(),S.answer,S.track||'ar');
- const d=computeDelivery(S.answer,S.vs,S.track||'ar');
+ const d=analyzeFluency(S.answer,S.vs,S.track||'ar');
  S.scores[S.qIndex]={content:r,delivery:d};
  S.stage='feedback';render();
 }
@@ -400,12 +447,13 @@ function render(){
  const dAvg=dScores.length?Math.round((dScores.reduce((a,s)=>a+s,0)/dScores.length)*10)/10:null;
  let h=`<div class="card">
  <h1>اتمرن على مقابلة كول سنتر</h1>
- <p class="fact">نسخة ٤ · تقييم على جهازك</p>
+ <p class="fact">نسخة ٥ · تقييم على جهازك</p>
  <p class="intro">أسئلة حقيقية من مقابلات خدمة العملاء، بالعربي أو بالإنجليزي. جاوب بصوتك أو بكتابتك، وهتاخد تقييم للمحتوى، ولطريقة كلامك لو جاوبت بصوتك.</p>
  <div class="callout"><b>إيه اللي حقيقي وإيه اللي لسه؟</b>
  حقيقي: التقييم الفوري شغال على جهازك. إجابتك بتتقرا وتتحسب هنا جوه الصفحة، ومش بتتبعت لأي خدمة بره.
  ولو جاوبت بصوتك، هتاخد درجة تانية لطريقة كلامك: السرعة وكلمات الحشو والوقفات، وده كمان بيتحسب على جهازك.
  المايك شغال هنا: أول مرة هيطلب الإذن، اقبله. تحويل الكلام لنص بيتم عن طريق خدمة الصوت بتاعة المتصفح نفسه.
+ تنبيه مهم: التقييم هنا مش بيقيس اللكنة ولا النطق الصح. المتصفح بيفهم الكلمة حتى لو اتنطقت غلط، فالدرجة بتقيس طلاقتك (سرعة، حشو، وقفات، تلعثم) ومستوى لغتك من النص. تقييم النطق الحقيقي محتاج خدمة صوت متخصصة، ودي في النسخة الكاملة.
  وفي مثال تقييم بذكاء اصطناعي حقيقي، بس على إجابة وهمية جاهزة في الكود، عشان تشوف شكل التقييم الكامل من غير ما تبعت كلامك.
  </div>`;
  if(S.stage==='intro'){
@@ -414,7 +462,7 @@ function render(){
   <li>تختار لغة المقابلة: عربي أو إنجليزي. أغلب مقابلات الكول سنتر بتتم بالإنجليزي، فاتمرن على اللغة اللي هتتقابل بيها.</li>
   <li>هيظهرلك سؤال واحد في المرة، زي المقابلة الحقيقية.</li>
   <li>اقرا التنبيه اللي فوق خانة الإجابة، وبعدين اكتب إجابة وهمية أو عامة من غير بيانات شخصية.</li>
-  <li>هتاخد درجة من 10 على المحتوى على طول، ولو جاوبت بصوتك هتاخد درجة تانية على طريقة كلامك.</li>
+  <li>هتاخد درجة من 10 على المحتوى على طول، ولو جاوبت بصوتك هتاخد درجة تانية على طلاقة كلامك.</li>
   <li>لو عايز تشوف شكل التقييم بالذكاء الاصطناعي، فيه مثال جاهز على إجابة وهمية.</li>
   <li>في الآخر هتشوف مجموعك الكلي وتقرير قصير بتركز على إيه.</li>
   </ol>
@@ -437,7 +485,7 @@ function render(){
   <button class="btn ${S.listening?'mic-on':''}" onclick="${S.listening?'stopListening()':'startListening()'}">${S.listening?'⏹ وقّف التسجيل':'🎙️ اتكلم بدل ما تكتب'}</button>
   ${S.listening?`<span class="live">بيسمعك… اتكلم عادي</span>`:''}
   </div>
-  <p class="voice-note">أول مرة تستخدم المايك هيطلب الإذن، اقبله. تحويل الكلام لنص بيتم في المتصفح، وإجابتك بتتقيّم على جهازك.</p>
+  <p class="voice-note">أول مرة تستخدم المايك هيطلب الإذن، اقبله. تحويل الكلام لنص بيتم في المتصفح، وإجابتك بتتقيّم على جهازك. ملحوظة: الدرجة بتقيس طلاقتك ومستوى لغتك، مش لكنتك ولا نطقك.</p>
   ${S.voiceError?`<p class="voice-error">${esc(S.voiceError)}</p>`:''}
   <textarea id="answer" class="answer" ${isEn?'dir="ltr"':''} rows="5" placeholder="اكتب إجابتك هنا (إجابة وهمية أو عامة، من غير بيانات شخصية)..." oninput="S.answer=this.value;document.getElementById('wcount').textContent=words(this.value)+' كلمة';var sb=document.getElementById('submitbtn');if(sb)sb.disabled=words(this.value)===0">${esc(S.answer)}</textarea>
   <div class="count" id="wcount">${words(S.answer)} كلمة</div>
@@ -466,11 +514,18 @@ function render(){
   ${scoreBlock('محتوى الإجابة',c.score)}
   ${feedbackBlocks(c,'اللي زبط في إجابتك','اللي ينقصك المرة الجاية')}`;
   if(d&&!d.insufficient&&d.score!==null){
-   h+=`<div class="delivery">${scoreBlock('طريقة الكلام (اتقاست من صوتك)',d.score)}<ul class="list">${d.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`;
+   h+=`<div class="delivery">${scoreBlock('طلاقة الكلام (من تسجيل صوتك)',d.score)}<p class="hint">الدرجة دي من السرعة والحشو والوقفات والتلعثم في التسجيل. مش بتقيس اللكنة ولا النطق، لأن المتصفح بيفهم الكلمة حتى لو اتنطقت غلط.</p><ul class="list">${d.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`;
   }else if(d&&d.insufficient){
    h+=`<p class="hint">${esc(d.notes[0])}</p>`;
   }else{
-   h+=`<p class="hint">درجة طريقة الكلام بتظهر لما تجاوب بصوتك بالمايك.</p>`;
+   h+=`<p class="hint">درجة طلاقة الكلام بتظهر لما تجاوب بصوتك بالمايك.</p>`;
+  }
+  const lvl=isEn?englishLevel(S.answer):null;
+  if(lvl){
+   h+=`<div class="delivery">${scoreBlock('مستوى الإنجليزي (تقدير تقريبي من نص إجابتك)',lvl.score)}
+   <p class="verdict">${esc(lvl.band)}</p>
+   <p class="hint">${esc(lvl.ready)} التقدير ده من القواعد والمفردات وترتيب الجمل في النص، ومش بديل عن اختبار مستوى حقيقي.</p>
+   <ul class="list">${lvl.details.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
   }
   h+=`<details class="model"><summary>شوف إجابة نموذجية للسؤال ده</summary><p class="${isEn?'en-ltr':''}">${esc(q().model)}</p></details>
   <button class="btn" onclick="nextQ()">${S.qIndex+1>=QS().length?'شوف نتيجتك النهائية':'السؤال اللي بعده'}</button>
@@ -492,6 +547,7 @@ function render(){
  h+=`<p class="group-label" style="margin-top:22px">النسخة الكاملة هتضيف إيه</p>
  <ol class="steps">
  <li>تقييم بذكاء اصطناعي حقيقي على إجابتك إنت، مع ضوابط واضحة لحماية البيانات.</li>
+ <li>تقييم نطق ولكنة حقيقي للصوت بخدمة متخصصة، لأن المتصفح لوحده مش بيقيس النطق.</li>
  <li>مقابلة فيديو بكاميرا ومحاور بشكل حقيقي يسألك ويرد عليك.</li>
  <li>تقرير محفوظ تتابع بيه تقدمك أسبوع بأسبوع (محتاج حساب وقاعدة بيانات).</li>
  <li>مجالات تانية غير الكول سنتر: مبيعات، محاسبة، تكنولوجيا.</li>
