@@ -215,7 +215,14 @@ const EN_ERRORS=[
  {re:/\bi am (want|like|go|work|have|need)\b/i,fix:'«I am want» → الصح: «I want» (الفعل من غير am)'},
  {re:/\b(i|you|we|they) (likes|wants|works|goes|talks|needs|helps)\b/i,fix:'مع I/you/we/they الفعل من غير s: «I like» مش «I likes»'},
  {re:/\b(becuz|becouse)\b/i,fix:'«becuz» → الصح: «because»'},
- {re:/\bmony\b/i,fix:'«mony» → الصح: «money»'}
+ {re:/\bmony\b/i,fix:'«mony» → الصح: «money»'},
+ {re:/\bi (has|was)\b/i,fix:'«I has / I was» → الصح: «I have / I was»'},
+ {re:/\b(he|she|it) have\b/i,fix:'«he/she have» → الصح: «has»'},
+ {re:/\bpeople (is|was)\b/i,fix:'«people is/was» → الصح: «people are/were»'},
+ {re:/\b\d+ (year|month|day|hour|week|customer|call|dollar|pound)\b/i,fix:'بعد الرقم لازم الجمع: «5 years» مش «5 year»'},
+ {re:/\b(don't|dont|doesn't|doesnt|didn't|didnt) [a-z']+ (never|nothing|nobody)\b/i,fix:'النفي مرة واحدة بس: «I don\'t ever» أو «I never»، مش الاتنين مع بعض'},
+ {re:/\b(i|you|we|they) was\b/i,fix:'«I/you/we/they was» → الصح: «were» (مع I: «I was» صح)'},
+ {re:/\bmore (easy|fast|big|cheap|good)\b/i,fix:'المقارنة بـ er: «easier/faster/bigger/cheaper»، و«good» بتبقى «better»'}
 ];
 const AR_ERRORS=[
  {re:/انشاء\s*الله|إنشاء\s*الله/,fix:'«إنشاء الله» → الصح: «إن شاء الله»'},
@@ -299,6 +306,59 @@ function englishLevel(t){
  ];
  return{score:pts,of:10,band,ready,details};
 }
+const HEDGE_RE={ar:/(يمكن|ممكن|أظن|مش متأكد|تقريبًا|تقريبا|مش عارف)/g,en:/\b(maybe|i think|i guess|not sure|kind of|sort of|probably|i don't know|i dont know|i do not know|may be)\b/gi};
+const ASSERT_RE={ar:/(هرجعله|هتابع|هتأكد|هعمل|دايمًا|دايما|بالظبط|أكيد|أول حاجة|في الآخر|هقوله)/g,en:/\b(i will|i would|i always|exactly|definitely|for sure|certainly|i make sure|i'd|first|then|finally)\b/gi};
+function confidenceScore(answer,vs,track,flu){
+ const hedges=(answer.match(HEDGE_RE[track])||[]);
+ const asserts=(answer.match(ASSERT_RE[track])||[]);
+ let pts=8;
+ pts-=Math.min(5,hedges.length*1.5);
+ pts+=Math.min(2,asserts.length*0.5);
+ const notes=[];
+ if(hedges.length){const seen=[...new Set(hedges.map(h=>h.toLowerCase()))].slice(0,3);notes.push(`كلمات تردد في إجابتك: «${seen.join('»، «')}». في المقابلة اتكلم بجمل حاسمة: «هعمل كذا» أقوى بكتير من «ممكن أعمل كذا».`);}
+ if(asserts.length>=2)notes.push('صياغتك حاسمة (زي I will / first / finally). ده بيدي انطباع ثقة.');
+ if(flu&&!flu.insufficient){
+  const wc=words(answer),per100=wc?flu.hesitations/wc*100:0;
+  if(per100>8){pts-=2;notes.push('التلعثم والحشو الكتير في صوتك بيبين توتر. وقفة صامتة قصيرة أحسن من um ولا تكرار الكلمة.');}
+  else if(per100>3){pts-=1;notes.push('فيه شوية حشو وتلعثم في صوتك. كل ما تقللهم تبان أوثق.');}
+  if(flu.pauses>2){pts-=1;notes.push('الوقفات الطويلة الكتير بتتقرا كعدم ثقة. حضّر أول جملة قبل ما تبدأ.');}
+  if(flu.wpm>0&&flu.wpm<70){pts-=1;notes.push('الكلام البطيء جدًا بيتسمع كتردد. جاوب بجمل قصيرة واثقة.');}
+ }else{
+  notes.push('جاوب بصوتك بالمايك عشان درجة الثقة تتحسب من طريقة كلامك كمان، مش بس من الكلام المكتوب.');
+ }
+ const score=Math.max(1,Math.min(10,Math.round(pts)));
+ const band=score>=8?'واثق':score>=5?'متوسط الثقة':'متردد';
+ return{score,band,notes};
+}
+const EN_TECH = [
+ {
+  text:'A customer says their internet stopped working. Walk me through exactly how you troubleshoot it on the call, step by step.',
+  hint:'سؤال فني حقيقي من مقابلات حسابات الإنترنت. المهم الترتيب: طمّنه، تأكد من البيانات، خطوات فنية من البسيط للمعقد، وبعدين تصعيد لو مفيش حل.',
+  model:'First I apologize and tell him we will fix it together. I verify his account and mobile number. Then I check the basics step by step: is the router on, are the cables connected, then I ask him to restart the router and wait two minutes. If it still does not work, I check the signal from my system, and if there is a line problem I open a ticket for a technician visit and give him a reference number and a clear time for follow-up.',
+  demo:'I tell him to restart the router, and if it does not work I transfer him to technical support.',
+  demoFallback:{score:4,verdict:'فيه خطوة صح، بس الاستكشاف ناقص',worked:['بدأت بإعادة التشغيل، ودي أول خطوة صح'],missing:['مفيش تأكيد لبيانات العميل','مفيش خطوات من البسيط للمعقد (كابلات، لمبات، إشارة)','مفيش رقم متابعة أو وقت واضح للتصعيد'],tip:'امشِ بترتيب ثابت: طمأنة، تحقق، خطوات فنية متدرجة، ثم تصعيد برقم متابعة.'},
+  signals:[
+   {label:'طمّنت العميل وبدأت بشكل مهني',re:/sorry|apolog|understand|help|happy to|together|assist/i},
+   {label:'هتتأكد من بيانات العميل',re:/verify|confirm|account|mobile number|phone number|details|check his|check the account/i},
+   {label:'خطوات فنية مرتبة من البسيط للمعقد',re:/restart|router|cable|light|settings|signal|wifi|wi-fi|unplug|reset/i},
+   {label:'هتصعّد بشكل منظم لو محتاج',re:/ticket|technician|escalate|visit|reference number|follow up|call back/i}
+  ]
+ },
+ {
+  text:'Call centers track numbers like AHT, CSAT and first-call resolution. What do you know about these targets, and how would you keep them good?',
+  hint:'سؤال بيقيس فهمك لشغل الكول سنتر الحقيقي. لو مش عارف المصطلحات، الصراحة + طريقة تفكير أحسن من التخمين.',
+  model:'I know AHT is average handle time, how long the call takes, CSAT is customer satisfaction, and first-call resolution means we solve the problem from the first call. To keep them good, I listen carefully from the start so I understand the real problem, I write notes on the system so the customer does not repeat himself, and I do not rush the customer just to close the call, because a solved problem is better than a short call. If I am new to these targets, I learn them in training and ask my team leader for feedback every week.',
+  demo:'I do not know these numbers, but I am a fast learner and I will work hard.',
+  demoFallback:{score:5,verdict:'صراحة كويسة، بس محتاجة طريقة تفكير',worked:['كنت صريح إنك جديد على المصطلحات'],missing:['مفيش محاولة تفكر إزاي بيتقاس شغل الكول سنتر','مفيش ربط بين رضا العميل ونجاح الشغل'],tip:'حتى لو مش عارف المصطلح، فكّر بصوت عالي: الشركة عايزة العميل يقتنع من أول مكالمة وفي وقت معقول.'},
+  signals:[
+   {label:'فاهم المقاييس أو بيحاول يفسرها',re:/handle time|aht|csat|satisfaction|resolution|fcr|average|target|metric|kpi/i},
+   {label:'عارف إزاي يحافظ عليها',re:/listen|understand|solve|first call|notes|system|rush|quality/i},
+   {label:'منهج تعلم واضح لو جديد',re:/learn|training|team leader|feedback|ask|improve/i}
+  ]
+ }
+];
+
+EN_QUESTIONS.push(...EN_TECH);
 function localScore(q,answer,track){
  const t=answer,wc=words(t);
  const found=q.signals.filter(s=>matchSignal(s,t));
@@ -407,7 +467,8 @@ function submit(){
  S.attempt++;
  const r=localScore(q(),S.answer,S.track||'ar');
  const d=analyzeFluency(S.answer,S.vs,S.track||'ar');
- S.scores[S.qIndex]={content:r,delivery:d};
+ const cf=confidenceScore(S.answer,S.vs,S.track||'ar',d);
+ S.scores[S.qIndex]={content:r,delivery:d,conf:cf};
  S.stage='feedback';render();
 }
 async function runAiDemo(){
@@ -447,7 +508,7 @@ function render(){
  const dAvg=dScores.length?Math.round((dScores.reduce((a,s)=>a+s,0)/dScores.length)*10)/10:null;
  let h=`<div class="card">
  <h1>اتمرن على مقابلة كول سنتر</h1>
- <p class="fact">نسخة ٥ · تقييم على جهازك</p>
+ <p class="fact">نسخة ٦ · تقييم على جهازك</p>
  <p class="intro">أسئلة حقيقية من مقابلات خدمة العملاء، بالعربي أو بالإنجليزي. جاوب بصوتك أو بكتابتك، وهتاخد تقييم للمحتوى، ولطريقة كلامك لو جاوبت بصوتك.</p>
  <div class="callout"><b>إيه اللي حقيقي وإيه اللي لسه؟</b>
  حقيقي: التقييم الفوري شغال على جهازك. إجابتك بتتقرا وتتحسب هنا جوه الصفحة، ومش بتتبعت لأي خدمة بره.
@@ -490,8 +551,7 @@ function render(){
   <textarea id="answer" class="answer" ${isEn?'dir="ltr"':''} rows="5" placeholder="اكتب إجابتك هنا (إجابة وهمية أو عامة، من غير بيانات شخصية)..." oninput="S.answer=this.value;document.getElementById('wcount').textContent=words(this.value)+' كلمة';var sb=document.getElementById('submitbtn');if(sb)sb.disabled=words(this.value)===0">${esc(S.answer)}</textarea>
   <div class="count" id="wcount">${words(S.answer)} كلمة</div>
   <button class="btn" id="submitbtn" onclick="submit()" ${words(S.answer)===0?'disabled':''}>قيّم إجابتي</button>
-  <details class="model"><summary>شوف الإجابة الوهمية اللي بتتبعت في مثال الـAI</summary><p class="${isEn?'en-ltr':''}">${esc(qq.demo)}</p><p class="hint">دي إجابة مكتوبة في الكود، مش إجابتك، ودي الوحيدة اللي بتطلع من الصفحة.</p></details>
-  <button class="btn ghost" onclick="runAiDemo()">شوف مثال تقييم ذكاء اصطناعي على الإجابة الوهمية</button>`;
+  <button class="btn ghost" onclick="runAiDemo()">شوف مثال تقييم ذكاء اصطناعي على إجابة وهمية جاهزة</button>`;
  }else if(S.stage==='thinking'){
   h+=`<p class="group-label">بيقيّم الإجابة الوهمية</p>
   <p class="thinking">بياخد الإجابة الوهمية ويقيّمها زي مقابلة حقيقية…</p>
@@ -520,6 +580,10 @@ function render(){
   }else{
    h+=`<p class="hint">درجة طلاقة الكلام بتظهر لما تجاوب بصوتك بالمايك.</p>`;
   }
+  const conf=cur.conf;
+  if(conf){
+   h+=`<div class="delivery">${scoreBlock('درجة الثقة',conf.score)}<p class="verdict">${esc(conf.band)}</p><ul class="list">${conf.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`;
+  }
   const lvl=isEn?englishLevel(S.answer):null;
   if(lvl){
    h+=`<div class="delivery">${scoreBlock('مستوى الإنجليزي (تقدير تقريبي من نص إجابتك)',lvl.score)}
@@ -537,7 +601,8 @@ function render(){
   h+=`<p class="group-label">النتيجة النهائية</p>
   ${scoreBlock('',avg,'من 10 متوسط')}
   <p>${QS().map((_,i)=>`سؤال ${i+1}: ${S.scores[i]?S.scores[i].content.score:'—'}`).join(' · ')}</p>
-  ${dAvg!==null?`<p>متوسط طريقة الكلام: ${dAvg} من 10</p>`:''}
+  ${dAvg!==null?`<p>متوسط طلاقة الكلام: ${dAvg} من 10</p>`:''}
+  ${(()=>{const cs=done.map(d=>d.conf&&d.conf.score).filter(x=>typeof x==='number');return cs.length?`<p>متوسط الثقة: ${Math.round((cs.reduce((a,b)=>a+b,0)/cs.length)*10)/10} من 10</p>`:''})()}
   <p>${finalVerdict(avg)}</p>
   ${wk.length?`<div class="block"><p class="block-title good">أقوى حاجة عندك</p><ul class="list">${wk.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`:''}
   ${ms.length?`<div class="block"><p class="block-title missing">أهم حاجة تتحسن فيها</p><ul class="list">${ms.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`:''}
