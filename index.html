@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>اتمرن على مقابلة كول سنتر</title>
+<style>
+:root { --page:#f4efec; --card:#ffffff; --ink:#1d1b1a; --ink2:#6f6a66; --hair:#e5ded9; --accent:#0e7c6b; --warn-bg:#fdf3e7; --warn-bd:#e8c48f; }
+* { box-sizing: border-box; }
+html, body { margin:0; padding:0; background:var(--page); color:var(--ink); font-family: -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif; line-height:1.7; }
+.wrap { max-width: 520px; margin: 0 auto; padding: 20px 14px 60px; }
+.card { background:var(--card); border:1px solid var(--hair); border-radius:20px; padding:22px 18px; margin-block:14px; }
+h1 { font-size:24px; margin:6px 0 2px; }
+.fact { color:var(--ink2); font-size:13px; margin-bottom:8px; }
+.intro { color:var(--ink); font-size:15px; }
+.callout { border:1px solid var(--warn-bd); background:var(--warn-bg); border-radius:14px; padding:12px 14px; margin-block:14px; font-size:14px; }
+.callout b { display:block; margin-bottom:4px; }
+.callout.note { background:#eef4f3; border-color:#bcd8d2; }
+.group-label { color:var(--accent); font-size:13px; font-weight:700; margin-bottom:2px; }
+h2 { font-size:18px; margin:2px 0 10px; }
+ol.steps { margin:0; padding-inline-start:20px; color:var(--ink2); }
+ol.steps li { margin-block:6px; }
+button.btn { display:block; width:100%; border:none; border-radius:12px; padding:12px 16px; font:inherit; font-weight:700; cursor:pointer; margin-block:10px; background:var(--accent); color:#fff; }
+button.btn:disabled { opacity:.45; cursor:default; }
+button.btn.ghost { background:transparent; border:1px solid var(--hair); color:var(--ink2); font-weight:600; }
+button.btn.secondary { background:#e8e2de; color:var(--ink); }
+.track-row { display:flex; gap:10px; flex-wrap:wrap; }
+.track-row .btn { flex:1; width:auto; min-width:140px; }
+.progress { height:6px; border-radius:3px; background:var(--hair); overflow:hidden; margin-block:12px; }
+.progress > div { height:100%; border-radius:3px; background:var(--accent); transition:width .3s; }
+.hint { color:var(--ink2); font-size:13.5px; margin-block:4px 12px; }
+.q-text { font-size:17px; font-weight:600; margin-block:6px 8px; }
+.q-text.en { direction:ltr; text-align:left; }
+textarea.answer { width:100%; border:1px solid var(--hair); border-radius:12px; padding:12px 14px; font:inherit; color:var(--ink); background:var(--page); resize:vertical; margin-block-end:6px; }
+textarea.answer:focus { outline:2px solid var(--accent); outline-offset:1px; }
+.count { color:var(--ink2); font-size:13px; margin-block:0 10px; }
+.voice-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-block:10px; }
+.voice-row .btn { width:auto; margin-block:0; }
+.btn.mic-on { box-shadow:0 0 0 3px rgba(14,124,107,.18); }
+.live { color:var(--accent); font-size:14px; font-weight:600; }
+.voice-note { color:var(--ink2); font-size:12.5px; margin-block:2px 8px; }
+.voice-error { color:#a3341f; font-size:14px; margin-block:0 10px; }
+.score-row { display:flex; align-items:baseline; gap:8px; margin-block-start:4px; }
+.score-num { font-size:38px; font-weight:800; }
+.score-of { color:var(--ink2); font-size:15px; }
+.score-label { font-weight:700; font-size:14px; color:var(--ink2); margin-block:12px 2px; }
+.verdict { font-size:16px; margin-block:8px 0; }
+.block { margin-block:12px; }
+.block-title { font-weight:700; margin-block-end:6px; }
+.good { color:var(--accent); }
+.missing { color:var(--ink); }
+ul.list { margin:0; padding-inline-start:20px; color:var(--ink2); font-size:14.5px; }
+ul.list li { margin-block:5px; }
+.badge { display:inline-block; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; border:1px solid var(--hair); color:var(--ink2); background:var(--hair); margin-block:2px 4px; }
+.badge.ai { color:var(--accent); background:rgba(14,124,107,.08); border-color:rgba(14,124,107,.3); }
+details.model { margin-block:10px 14px; border:1px solid var(--hair); border-radius:12px; padding:10px 14px; }
+details.model summary { cursor:pointer; font-weight:600; color:var(--ink2); }
+details.model p { margin-block:8px 2px; }
+.delivery { margin-block-start:14px; border-top:1px solid var(--hair); padding-block-start:6px; }
+.thinking { font-size:16px; font-weight:600; margin-block:4px 8px; }
+.dots { display:flex; gap:6px; margin-block-end:8px; }
+.dots span { width:8px; height:8px; border-radius:50%; background:var(--accent); opacity:.35; animation:pulse 1.1s infinite ease-in-out; }
+.dots span:nth-child(2){ animation-delay:.18s; } .dots span:nth-child(3){ animation-delay:.36s; }
+@keyframes pulse { 0%,100%{opacity:.25; transform:translateY(0);} 50%{opacity:1; transform:translateY(-2px);} }
+.closing { color:var(--ink2); font-size:13px; text-align:center; margin-block:22px; }
+.en-ltr { direction:ltr; text-align:left; unicode-bidi:isolate; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+'use strict';
+const AR_QUESTIONS = [
+ {
+  text:'عرفنا بنفسك في دقيقة: مين إنت، خبرتك إيه، وليه عايز تشتغل في خدمة العملاء؟',
+  hint:'الإجابة الكويسة بتلمّ 3 حاجات: مين إنت، إيه اللي عملته قبل كده، وليه الشغلانة دي بالذات.',
+  model:'أنا محمد، عندي 23 سنة، اتخرجت من تجارة السنة اللي فاتت. اشتغلت 8 شهور في خدمة عملاء في محل موبايلات، كنت بستقبل حوالي 40 عميل في اليوم وبحل مشاكل الضمان والفواتير. اخترت خدمة العملاء لأني بستمتع إني أفك مشكلة حد وأخليه يمشي راضي، وبحب الشغل اللي فيه تواصل مع ناس.',
+  demo:'أنا أحمد، عندي 24 سنة وخلصت كلية آداب. اشتغلت سنة في كول سنتر لشركة إنترنت، كنت برد على العملاء اللي عندهم مشاكل في الشبكة. بحب الشغل ده لأني بحب أتكلم مع الناس وأحل مشاكلهم.',
+  demoFallback:{score:6,verdict:'إجابة كويسة، بس محتاجة رقم ومثال',worked:['عرفت بنفسك في أول جملة','ذكرت خبرة سابقة في الكول سنتر','قلت ليه بتحب الشغل'],missing:['مفيش رقم يوضح شغلك (كام عميل في اليوم)','مفيش موقف محدد حليته ونتيجته'],tip:'ضيف رقم واحد ومثال واحد من شغلك، وخليهم في أول 3 جمل.'},
+  signals:[
+   {label:'ذكرت خبرة أو دراسة سابقة',re:/خبرة|دراسة|تخرجت|اشتغلت|شغلت|بشتغل|شغل|طالب|كلية|جامعة|سنة|سنتين|سنين|شهور/},
+   {label:'قلت ليه خدمة العملاء تحديدًا',re:/عميل|عملاء|الناس|تواصل|بحب|بستمتع/},
+   {label:'لخصت من غير حشو',test:t=>{const w=words(t);return w>=12&&w<=90;}}
+  ]
+ },
+ {
+  text:'عميل زعلان وبيصرخ في التليفون بسبب غلطة في الفاتورة. إيه أول حاجة تعملها؟',
+  hint:'الترتيب مهم: امتص العصبية الأول، بعدين افهم المشكلة، وبعدين احل.',
+  model:'أقوله: أنا فاهم إن ده مضايقك وأنا هحلها معاك. أسمعه للآخر من غير ما أقاطعه، وأعتذرله عن اللي حصل. بعدين أراجع الفاتورة على السيستم وأتأكد الغلط فين، وأقول له بالظبط إيه اللي هيحصل وإمتى. أظبط الفاتورة أو أعمل طلب استرداد، وأديله رقم متابعة، وأكلمه أنا تاني لما تتقفل عشان يتطمن.',
+  demo:'أقوله استهدى شوية وأنا هشوف الفاتورة. أراجع الفاتورة على السيستم وأشوف الغلط فين، وبعدين أصلحها وأبلغه.',
+  demoFallback:{score:5,verdict:'فيه خطوات صح، بس الترتيب ناقص',worked:['هتراجع الفاتورة على السيستم','هتحاول تهدي العميل'],missing:['مفيش اعتذار أو تفهّم إنه مضايق','مفيش وعد إنك تتابع لحد ما المشكلة تتقفل'],tip:'ابدأ بالاعتذار والسماع، وبعدين الحل، واقفل الإجابة بجملة متابعة.'},
+  signals:[
+   {label:'هتهدي الموقف وتسمع الأول',re:/أهدى|اهدى|أهدي|بهدوء|أصبر|اصبر|أسمع|اسمع|أستمع|استمع|أستحمل|مقاطعه/},
+   {label:'هتعتذر أو تتفهم زعله',re:/آسف|اسف|أعتذر|اعتذر|متفهم|فاهم|حقه|حقك|مضايق/},
+   {label:'هتراجع المشكلة وتوصل لحل',re:/أراجع|اراجع|أشوف|اشوف|أتأكد|اتأكد|أحل|الحل|أظبط|أصلح|استرداد|السيستم/},
+   {label:'هتتابع لحد ما المشكلة تتقفل',re:/أتابع|متابعة|أتطمن|اتطمن|أرجعله|أرجع له|أكلمه|اكلمه|أبلغه|ابلغه/}
+  ]
+ },
+ {
+  text:'لو عميل سألك سؤال ومش عارف إجابته، هتعمل إيه؟',
+  hint:'الممنوع: تخترع إجابة. المطلوب: صراحة مهذبة، وبعدين تتأكد، وبعدين ترجع له.',
+  model:'أقوله بصراحة: السؤال ده محتاج أتأكد منه عشان أديك معلومة صح، مش هخمّن معاك. أستأذنه دقيقة، أسأل المشرف أو أراجع النظام أو صفحة الأسعار. لو الموضوع هياخد وقت أقول له بالظبط إمتى هرجعله، وأسجل رقمه، وأرجعله في الوقت اللي قلت عليه.',
+  demo:'أقوله مش عارف وأحوله لحد تاني.',
+  demoFallback:{score:3,verdict:'قصيرة جدًا، ومفيش فيها خطة',worked:['كنت صريح إنك مش عارف'],missing:['مفيش إنك هتتأكد من المعلومة','مفيش وعد إنك ترجع له بإجابة'],tip:'الصراحة لوحدها مش كفاية: قول هتتأكد إزاي، وإمتى هترجع له.'},
+  signals:[
+   {label:'هتكون صريح إنك محتاج تتأكد',re:/مش عارف|مش متأكد|أتأكد|اتأكد|أستأذن|استأذن|بصراحة|لحظة|دقيقة/},
+   {label:'هتسأل مشرف أو تراجع النظام',re:/مشرف|مدير|زميل|أسأل|اسأل|السيستم|النظام|الداتا|المعلومة/},
+   {label:'هترجع للعميل بالإجابة الصح',re:/أرجعله|أرجع له|أرد عليه|أبلغه|ابلغه|أقوله|اقوله|أكلمه|اكلمه/}
+  ]
+ },
+ {
+  text:'ليه نختارك إنت بالذات للوظيفة دي؟',
+  hint:'قول صفة حقيقية فيك + مثال، واربطها باحتياج الشغلانة: ضغط، شفتات، تعامل مع ناس كتير.',
+  model:'لأني اتعودت أشتغل تحت ضغط من غير ما أعصب: في الشغل اللي فات كنت بخلص 40 عميل في اليوم وفي آخر الشهر الضغط بيتضاعف وكنت بفضل مهدي. وبتعلم بسرعة: اتعلمت نظام الفواتير في 3 أيام لوحدي. وكمان الإنجليزي بتاعي كويس، وده محتاجينه في الحسابات الأجنبية.',
+  demo:'لأني بحب الشغل ده وعندي خبرة في التعامل مع الناس، وبقدر أشتغل تحت ضغط.',
+  demoFallback:{score:5,verdict:'كلام عام، ومحتاج مثال يثبته',worked:['ذكرت صفة مهمة: الشغل تحت ضغط','ربطت الصفة بالوظيفة'],missing:['مفيش مثال أو موقف يثبت الكلام','مفيش حاجة تميزك عن باقي المتقدمين'],tip:'اختار صفة واحدة، وقول موقف حصل فعلًا يثبتها، واقفل بالنتيجة.'},
+  signals:[
+   {label:'ذكرت صفة شخصية حقيقية',re:/صبور|صبر|سريع|أتعلم|اتعلم|منظم|مرن|هادي|هادئ|ملتزم|التزام|ضغط/},
+   {label:'ربطتها بمتطلبات الشغل',re:/عملاء|ضغط|شفت|شفتات|إنجليزي|انجليزي|كمبيوتر|تواصل|مكالمات/},
+   {label:'قولت مثال أو موقف يثبت كلامك',re:/مثال|مثلا|زمان|مرة|موقف|لما كنت|في شغلي|اتعلمت/}
+  ]
+ }
+];
+const EN_QUESTIONS = [
+ {
+  text:'Tell me about yourself in one minute: who are you, what experience do you have, and why do you want to work in customer service?',
+  hint:'جاوب بالإنجليزي. نفس القاعدة: مين إنت، إيه اللي عملته قبل كده، وليه الشغلانة دي بالذات.',
+  model:'My name is Mohamed, I am 23 years old and I graduated from the Faculty of Commerce last year. I worked for eight months in customer service at a mobile shop, handling around 40 customers a day and solving warranty and billing problems. I chose customer service because I enjoy fixing a problem and leaving the customer happy, and I like work that involves talking to people.',
+  demo:'My name is Ahmed, I am 24 years old and I graduated from the Faculty of Arts. I worked for one year in a call center for an internet company, answering customers who had network problems. I like this job because I like talking to people and solving their problems.',
+  demoFallback:{score:6,verdict:'إجابة كويسة، بس محتاجة رقم ومثال',worked:['عرفت بنفسك في أول جملة','ذكرت خبرة سابقة في الكول سنتر','قلت ليه بتحب الشغل'],missing:['مفيش رقم يوضح شغلك (كام عميل في اليوم)','مفيش موقف محدد حليته ونتيجته'],tip:'ضيف رقم واحد ومثال واحد من شغلك، وخليهم في أول 3 جمل.'},
+  signals:[
+   {label:'ذكرت خبرة أو دراسة سابقة',re:/experience|studied|graduated|worked|college|university|faculty|years?|months?|student/i},
+   {label:'قلت ليه خدمة العملاء تحديدًا',re:/customer|people|help|communication|enjoy|like/i},
+   {label:'لخصت من غير حشو',test:t=>{const w=words(t);return w>=12&&w<=90;}}
+  ]
+ },
+ {
+  text:'An angry customer is shouting on the phone because of a mistake in their bill. What is the first thing you do?',
+  hint:'جاوب بالإنجليزي. الترتيب مهم: امتص العصبية الأول، بعدين افهم المشكلة، وبعدين احل.',
+  model:'I would say: I understand this is frustrating and I will fix it with you. I let him finish without interrupting, and I apologize for what happened. Then I check the bill on the system, find exactly where the mistake is, and tell him exactly what will happen and when. I fix the bill or open a refund request, give him a reference number, and call him back myself when it is closed so he feels sure.',
+  demo:'I would tell him to calm down and I will check the bill. I review the bill on the system, find the mistake, fix it and inform him.',
+  demoFallback:{score:5,verdict:'فيه خطوات صح، بس الترتيب ناقص',worked:['هتراجع الفاتورة على السيستم','هتحاول تهدي العميل'],missing:['مفيش اعتذار أو تفهّم إنه مضايق','مفيش وعد إنك تتابع لحد ما المشكلة تتقفل'],tip:'ابدأ بالاعتذار والسماع، وبعدين الحل، واقفل الإجابة بجملة متابعة.'},
+  signals:[
+   {label:'هتهدي الموقف وتسمع الأول',re:/calm|listen|let him|let them|interrupt|patient|finish/i},
+   {label:'هتعتذر أو تتفهم زعله',re:/sorry|apolog|understand|frustrat|empath/i},
+   {label:'هتراجع المشكلة وتوصل لحل',re:/check|review|system|fix|refund|resolve|correct|solve/i},
+   {label:'هتتابع لحد ما المشكلة تتقفل',re:/follow|call back|update|make sure|confirm|inform/i}
+  ]
+ },
+ {
+  text:'If a customer asks you a question and you do not know the answer, what do you do?',
+  hint:'جاوب بالإنجليزي. الممنوع تخترع إجابة: صراحة مهذبة، وبعدين تتأكد، وبعدين ترجع له.',
+  model:'I would be honest and say: that is a good question, let me check it so I give you the right answer, I do not want to guess. I ask my supervisor or check the system or the price page. If it will take time, I tell him exactly when I will come back to him, I note his number, and I call him back at the time I promised.',
+  demo:'I would say I do not know and transfer him to someone else.',
+  demoFallback:{score:3,verdict:'قصيرة جدًا، ومفيش فيها خطة',worked:['كنت صريح إنك مش عارف'],missing:['مفيش إنك هتتأكد من المعلومة','مفيش وعد إنك ترجع له بإجابة'],tip:'الصراحة لوحدها مش كفاية: قول هتتأكد إزاي، وإمتى هترجع له.'},
+  signals:[
+   {label:'هتكون صريح إنك محتاج تتأكد',re:/not sure|don't know|do not know|dont know|check|verify|honest|moment|one minute|let me/i},
+   {label:'هتسأل مشرف أو تراجع النظام',re:/supervisor|manager|colleague|team leader|ask|system|knowledge|data/i},
+   {label:'هترجع للعميل بالإجابة الصح',re:/get back|call back|follow|tell him|let him know|inform|come back/i}
+  ]
+ },
+ {
+  text:'Why should we choose you for this job?',
+  hint:'جاوب بالإنجليزي. صفة حقيقية فيك + مثال، واربطها باحتياج الشغلانة: ضغط، شفتات، تعامل مع ناس كتير.',
+  model:'Because I am used to working under pressure without getting angry: in my last job I handled 40 customers a day, and at the end of the month when the pressure doubled I stayed calm. I learn fast: I learned the billing system in three days by myself. And my English is good, which you need for international accounts.',
+  demo:'Because I like this job and I have experience dealing with people, and I can work under pressure.',
+  demoFallback:{score:5,verdict:'كلام عام، ومحتاج مثال يثبته',worked:['ذكرت صفة مهمة: الشغل تحت ضغط','ربطت الصفة بالوظيفة'],missing:['مفيش مثال أو موقف يثبت الكلام','مفيش حاجة تميزك عن باقي المتقدمين'],tip:'اختار صفة واحدة، وقول موقف حصل فعلًا يثبتها، واقفل بالنتيجة.'},
+  signals:[
+   {label:'ذكرت صفة شخصية حقيقية',re:/patient|fast learner|learn fast|organized|calm|pressure|committed|punctual|team|flexible/i},
+   {label:'ربطتها بمتطلبات الشغل',re:/customer|shift|pressure|english|computer|calls|communication|account/i},
+   {label:'قولت مثال أو موقف يثبت كلامك',re:/example|for instance|once|when i|last job|learned|situation|days|months/i}
+  ]
+ }
+];
+const GENERAL_TIPS = [
+ 'جاوب بصوت عالي وإنت لوحدك كل يوم. اللي بيتمرن بصوته بيتحسن أسرع من اللي بيقرأ بس.',
+ 'ابدأ كل إجابة بجملة واحدة فيها خلاصة رأيك، وبعدين الشرح. المقابلين بيحبوا الوضوح.',
+ 'حضر 3 مواقف حقيقية من حياتك (مشكلة حليتها، ضغط اشتغلت تحته، غلطة اتعلمت منها) وهتستخدمهم في أغلب الأسئلة.'
+];
+const AI_URL='https://text.pollinations.ai/openai', AI_TIMEOUT=30000;
+function words(t){return t.trim().split(/\s+/).filter(Boolean).length;}
+function matchSignal(s,t){
+ if(s.test)return s.test(t);
+ if(!s.re)return false;
+ s.re.lastIndex=0;
+ const m=s.re.exec(t);
+ if(!m)return false;
+ const before=t.slice(Math.max(0,m.index-35),m.index);
+ if(/\b(no|not|never|without|don't|dont|didn't|didnt|haven't|havent|can't|cannot)\b|(مش|مفيش|بدون|من غير)\s*$/i.test(before))return false;
+ return true;
+}
+function snippetAround(t,re){const m=re.exec(t);if(!m)return null;const a=Math.max(0,m.index-22),b=Math.min(t.length,m.index+m[0].length+22);return(a>0?'…':'')+t.slice(a,b).replace(/\s+/g,' ').trim()+(b<t.length?'…':'');}
+const STRUCTURED_RE={ar:/أول|الأول|أولًا|بعدين|وبعدين|في الآخر|وأخير/,en:/\b(first|firstly|then|after that|next|finally|lastly|because)\b/i};
+const NUMBERS_RE={ar:/\d|مكالمة|مكالمات|عميل في اليوم|سنة|شهور|٪|%/,en:/\d|%|years?|months?|days?|customers? a day|per day|calls? a day/i};
+const FILLER_RE={ar:/(يعني|يعنى|إيه|آه|اه|أمم|امم|بصراحة)/g,en:/\b(um+|uh+|erm?|ah+|like|you know|basically|actually)\b/gi};
+const EN_ERRORS=[
+ {re:/\bpeoples\b/i,fix:'«peoples» → الصح: «people» (مش بتتجمع)'},
+ {re:/\bmore better\b/i,fix:'«more better» → الصح: «better»'},
+ {re:/\b(he|she|it) don't\b/i,fix:"«he/she don't» → الصح: «doesn't»"},
+ {re:/\bthey was\b/i,fix:'«they was» → الصح: «they were»'},
+ {re:/\bi seen\b/i,fix:'«I seen» → الصح: «I saw» أو «I have seen»'},
+ {re:/\bdidn't (went|saw|came|took|spoke|did|had|wrote|ate)\b/i,fix:"بعد «didn't» الفعل بيرجع للمصدر: «didn't go» مش «didn't went»"},
+ {re:/\b(much people|informations|advices|feedbacks)\b/i,fix:'people / information / advice / feedback مش بتتجمع بـ s ومش بتاخد much'},
+ {re:/\bi am agree\b/i,fix:'«I am agree» → الصح: «I agree»'},
+ {re:/\bcostumer/i,fix:'«costumer» غلط إملائي → الصح: «customer»'},
+ {re:/\bwich\b/i,fix:'«wich» → الصح: «which»'},
+ {re:/\brecieve/i,fix:'«recieve» → الصح: «receive»'},
+ {re:/\bexperiance/i,fix:'«experiance» → الصح: «experience»'},
+ {re:/\bcomunication/i,fix:'«comunication» → الصح: «communication»'},
+ {re:/\bmanagment/i,fix:'«managment» → الصح: «management»'},
+ {re:/\buntill\b/i,fix:'«untill» → الصح: «until»'},
+ {re:/\bbecuase\b/i,fix:'«becuase» → الصح: «because»'},
+ {re:/\bcustumers?\b/i,fix:'«custumer» غلط إملائي → الصح: «customer»'},
+ {re:/\bi (is|are)\b/i,fix:'«I is/are» → الصح: «I am»'},
+ {re:/\bi no\b/i,fix:"«I no have/like» → الصح: «I don't have/like»"},
+ {re:/\bi am (want|like|go|work|have|need)\b/i,fix:'«I am want» → الصح: «I want» (الفعل من غير am)'},
+ {re:/\b(i|you|we|they) (likes|wants|works|goes|talks|needs|helps)\b/i,fix:'مع I/you/we/they الفعل من غير s: «I like» مش «I likes»'},
+ {re:/\b(becuz|becouse)\b/i,fix:'«becuz» → الصح: «because»'},
+ {re:/\bmony\b/i,fix:'«mony» → الصح: «money»'}
+];
+const AR_ERRORS=[
+ {re:/انشاء\s*الله|إنشاء\s*الله/,fix:'«إنشاء الله» → الصح: «إن شاء الله»'},
+ {re:/ان شاء لله/,fix:'«ان شاء لله» → الصح: «إن شاء الله»'}
+];
+function findErrors(t,track){
+ const errs=[],list=track==='en'?EN_ERRORS:AR_ERRORS;
+ for(const e of list) if(e.re.test(t)) errs.push(e.fix);
+ const rep=track==='en'?/\b([a-zA-Z']+)\s+\1\b/i:/([\u0621-\u064A]{2,})\s+\1/;
+ const m=rep.exec(t);
+ if(m) errs.push(`كلمة متكررة ورا بعض: «${m[1]} ${m[1]}»`);
+ return errs;
+}
+function computeDelivery(answer,vs,track){
+ if(!vs.used)return null;
+ const wc=words(answer),mins=(vs.lastAt-vs.firstAt)/60000;
+ const fillers=(answer.match(FILLER_RE[track])||[]).length;
+ const clarity=vs.confN>0?Math.round((vs.confSum/vs.confN)*100):null;
+ if(wc<6||mins<6/60)return{score:null,wpm:0,fillers,pauses:vs.pauses,clarity,insufficient:true,notes:['التسجيل كان قصير جدًا عشان نقيس طريقة الكلام. جرب تجاوب بصوتك بجمل كاملة.']};
+ const wpm=Math.round(wc/mins),notes=[];let pacePts;
+ if(wpm>=90&&wpm<=150){pacePts=3;notes.push(`سرعة كلامك مناسبة: ${wpm} كلمة في الدقيقة.`);}
+ else if(wpm<90){pacePts=wpm>=70?2:1;notes.push(`كلامك بطيء شوية: ${wpm} كلمة في الدقيقة. الطبيعي في المقابلة من 100 لـ 150.`);}
+ else{pacePts=wpm<=175?2:1;notes.push(`كلامك سريع جدًا: ${wpm} كلمة في الدقيقة. خد نفس بين الجمل عشان الكلام يوضح.`);}
+ const fpm=fillers/mins;let fillerPts;
+ if(fillers===0){fillerPts=3;notes.push('مفيش كلمات حشو تقريبًا (um / يعني / you know). ده بيبين ثقة.');}
+ else if(fpm<=3){fillerPts=2;notes.push(`كلمات حشو: ${fillers} مرة. لسه مقبول، بس قللها أكتر.`);}
+ else{fillerPts=1;notes.push(`كلمات حشو كتير: ${fillers} مرة. دي بتضعف الانطباع، حط سكتة بدلها.`);}
+ let pausePts;
+ if(vs.pauses===0){pausePts=2;notes.push('مفيش وقفات طويلة. كلامك ماشي بسلاسة.');}
+ else if(vs.pauses<=2){pausePts=1;notes.push(`${vs.pauses} وقفة طويلة (أكتر من ثانيتين). حضّر أول جملة قبل ما تبدأ.`);}
+ else{pausePts=0;notes.push(`${vs.pauses} وقفات طويلة. اتمرن على هيكل الإجابة عشان متقفش في النص.`);}
+ let clarityPts=1;
+ if(clarity!==null){if(clarity>=85)clarityPts=2;else if(clarity>=65)clarityPts=1;else clarityPts=0;notes.push(`وضوح النطق حسب تعرّف المتصفح على كلامك: ${clarity} من 100.`);}
+ return{score:pacePts+fillerPts+pausePts+clarityPts,wpm,fillers,pauses:vs.pauses,clarity,insufficient:false,notes};
+}
+function localScore(q,answer,track){
+ const t=answer,wc=words(t);
+ const found=q.signals.filter(s=>matchSignal(s,t));
+ const missing=q.signals.filter(s=>!matchSignal(s,t)).map(s=>s.label);
+ const worked=found.map(s=>{const sn=s.re?snippetAround(t,s.re):null;return sn?`${s.label} — من كلامك: «${sn}»`:s.label;});
+ let lengthPts=0;
+ if(wc>=4&&wc<10)lengthPts=1;else if(wc>=10&&wc<20)lengthPts=2;else if(wc>=20&&wc<=120)lengthPts=3;else if(wc>120)lengthPts=2;
+ const ratio=found.length/q.signals.length;
+ const signalPts=Math.round(ratio*5);
+ const structured=STRUCTURED_RE[track].test(t)?1:0;
+ const numbers=NUMBERS_RE[track].test(t)?1:0;
+ const errors=findErrors(t,track);
+ const arChars=(t.match(/[\u0600-\u06FF]/g)||[]).length,enChars=(t.match(/[a-zA-Z]/g)||[]).length;
+ let langIssue='';
+ if(track==='en'&&arChars>10&&arChars>enChars/2)langIssue='إجابتك فيها عربي كتير ودي مقابلة إنجليزي. جاوب كله بالإنجليزي.';
+ if(track==='ar'&&enChars>20&&enChars>arChars*2)langIssue='إجابتك أغلبها إنجليزي ودي المقابلة العربي. جاوب بالعربي.';
+ let score=lengthPts+signalPts+structured+numbers;
+ score-=Math.min(2,errors.length);
+ if(ratio<0.34)score=Math.min(score,4);else if(ratio<0.5)score=Math.min(score,5);else if(ratio<0.67)score=Math.min(score,7);
+ if(wc<4)score=Math.min(score,1);else if(wc<10)score=Math.min(score,3);
+ if(langIssue){score=Math.min(score,2);errors.unshift(langIssue);}
+ if(score>10)score=10;if(wc>0&&score<1)score=1;if(score<0)score=0;
+ return{score,verdict:score>=8?'إجابة قوية':score>=6?'إجابة كويسة ومحتاجة تفاصيل أكتر':'بداية، ولسه محتاجة شغل',
+  worked:worked.length?worked:['إنت جاوبت، ودي أول خطوة'],missing,errors,
+  tip:'ضيف رقم أو مثال حقيقي من حياتك، وخلي الترتيب واضح: أول حاجة، بعدين، وفي الآخر.',source:'local'};
+}
+function finalVerdict(avg){if(avg>=8)return'ممتاز، إنت جاهز تقريبًا';if(avg>=6)return'كويس، وركّز على النقط اللي فاتتك';if(avg>=4)return'بداية كويسة، بس محتاج تمرين أكتر';return'محتاج تمرين كتير، ودي أول خطوة';}
+function parseAi(text){
+ if(!text)return null;
+ let s=text.trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
+ const a=s.indexOf('{'),b=s.lastIndexOf('}');
+ if(a<0||b<=a)return null;
+ s=s.slice(a,b+1);
+ try{
+  const o=JSON.parse(s);
+  const score=Math.max(0,Math.min(10,Number(o.score)));
+  if(!isFinite(score))return null;
+  const arr=v=>Array.isArray(v)?v.filter(x=>typeof x==='string'&&x.trim()).slice(0,4):[];
+  const worked=arr(o.worked),missing=arr(o.missing);
+  if(!worked.length&&!missing.length)return null;
+  return{score:Math.round(score*10)/10,verdict:typeof o.verdict==='string'?o.verdict:'',worked,missing,tip:typeof o.tip==='string'?o.tip:''};
+ }catch{return null;}
+}
+async function callAi(messages){
+ const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),AI_TIMEOUT);
+ try{
+  const res=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,body:JSON.stringify({model:'openai',messages,temperature:0.3,max_tokens:600})});
+  const raw=await res.text();
+  if(!res.ok)return{ok:false};
+  const data=JSON.parse(raw);
+  return{ok:true,text:String(data?.choices?.[0]?.message?.content??'')};
+ }catch{return{ok:false};}finally{clearTimeout(timer);}
+}
+const SCORE_SYSTEM='انت مقيّم مقابلات عمل مصرية محترف. هتاخد سؤال مقابلة وإجابة مرشح (مكتوبة أو محوّلة من كلام). قيّم الإجابة من 10 زي مقابلة كول سنتر حقيقية، وركّز على: هل ردّت على السؤال، الترتيب والوضوح، وجود مثال أو رقم، واللغة. متجاملش ومتقسّيش. لو الإجابة قصيرة أو مالهاش علاقة، الدرجة تكون واطية. رجّع JSON بس بدون أي كلام قبله أو بعده: {"score": 7.5, "verdict": "جملة قصيرة", "worked": ["نقطة محددة", "نقطة"], "missing": ["نقطة محددة", "نقطة"], "tip": "نصيحة عملية واحدة"}. كل الكلام بالعامية المصرية، محدد ومبني على اللي اتقال فعلاً في الإجابة. مفيش علامات اقتباس جوه النصوص.';
+
+const S={stage:'intro',track:null,qIndex:0,answer:'',scores:[null,null,null,null],aiDemo:null,listening:false,voiceError:'',recog:null,base:'',attempt:0,
+ vs:{used:false,firstAt:0,lastAt:0,lastEventAt:0,pauses:0,confSum:0,confN:0}};
+const app=document.getElementById('app');
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+const speakOk='speechSynthesis' in window;
+function QS(){return S.track==='en'?EN_QUESTIONS:AR_QUESTIONS;}
+function q(){return QS()[S.qIndex];}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function resetVs(){S.vs={used:false,firstAt:0,lastAt:0,lastEventAt:0,pauses:0,confSum:0,confN:0};}
+function startListening(){
+ S.voiceError='';
+ if(!SR){S.voiceError='المتصفح ده مش بيدعم تحويل الكلام لنص. استخدم كروم على أندرويد أو الكمبيوتر، أو اكتب إجابتك.';render();return;}
+ try{
+  const r=new SR();
+  r.lang=S.track==='en'?'en-US':'ar-EG';r.continuous=true;r.interimResults=true;
+  S.base=S.answer?S.answer.trim()+' ':'';
+  resetVs();
+  r.onresult=ev=>{
+   let finalTxt='',interim='';
+   for(let i=ev.resultIndex;i<ev.results.length;i++){const res=ev.results[i];if(res.isFinal)finalTxt+=res[0].transcript+' ';else interim+=res[0].transcript;}
+   if(finalTxt)S.base=S.base+finalTxt;
+   const now=Date.now(),vs=S.vs;
+   if(!vs.used){vs.used=true;vs.firstAt=now;}else if(now-vs.lastEventAt>2500)vs.pauses++;
+   vs.lastEventAt=now;vs.lastAt=now;
+   for(let i=ev.resultIndex;i<ev.results.length;i++){const res=ev.results[i];if(res.isFinal&&typeof res[0].confidence==='number'&&res[0].confidence>0){vs.confSum+=res[0].confidence;vs.confN++;}}
+   S.answer=(S.base+interim).replace(/\s+/g,' ');
+   const ta=document.getElementById('answer');if(ta)ta.value=S.answer;
+   const c=document.getElementById('wcount');if(c)c.textContent=words(S.answer)+' كلمة';
+   const sb=document.getElementById('submitbtn');if(sb)sb.disabled=words(S.answer)===0;
+  };
+  r.onerror=ev=>{
+   const code=ev&&ev.error||'unknown';
+   if(code==='not-allowed'||code==='service-not-allowed')S.voiceError='إذن المايك مرفوض. اسمح بالمايك من أيقونة القفل جنب العنوان، وبعدين جرب تاني. أو اكتب إجابتك عادي.';
+   else if(code==='audio-capture')S.voiceError='مفيش مايك متاح للمتصفح. اتأكد إن المايك شغال ومش مستخدم في تطبيق تاني.';
+   else if(code==='no-speech')S.voiceError='مسمعتش حاجة. دوس تاني واتكلم أقرب للمايك.';
+   else S.voiceError='حصلت مشكلة في المايك ('+code+'). تقدر تكتب إجابتك عادي.';
+   S.listening=false;render();
+  };
+  r.onend=()=>{if(S.listening){S.listening=false;render();}};
+  S.recog=r;r.start();S.listening=true;render();
+ }catch(e){S.voiceError='المتصفح مش سامح بالمايك هنا. اكتب إجابتك عادي.';S.listening=false;render();}
+}
+function stopListening(){try{S.recog&&S.recog.stop();}catch(e){}S.listening=false;render();}
+function speakQ(){
+ try{const synth=window.speechSynthesis;if(!synth)return;synth.cancel();
+  const u=new SpeechSynthesisUtterance(q().text);u.lang=S.track==='en'?'en-US':'ar-EG';u.rate=0.95;synth.speak(u);}catch(e){}
+}
+function submit(){
+ if(words(S.answer)===0)return;
+ if(S.listening){try{S.recog&&S.recog.stop();}catch(e){}S.listening=false;}
+ S.attempt++;
+ const r=localScore(q(),S.answer,S.track||'ar');
+ const d=computeDelivery(S.answer,S.vs,S.track||'ar');
+ S.scores[S.qIndex]={content:r,delivery:d};
+ S.stage='feedback';render();
+}
+async function runAiDemo(){
+ S.attempt++;const token=S.attempt;
+ S.aiDemo=null;S.stage='thinking';render();
+ const res=await callAi([{role:'system',content:SCORE_SYSTEM},{role:'user',content:'السؤال: '+q().text+'\nالإجابة: '+q().demo+(S.track==='en'?'\n(الإجابة بالإنجليزي لأن دي مقابلة إنجليزي. اكتب التقييم بالعامية المصرية عادي.)':'')}]);
+ if(token!==S.attempt)return;
+ const fb=res.ok?parseAi(res.text):null;
+ S.aiDemo=fb?{feedback:fb,cached:false}:{feedback:q().demoFallback,cached:true};
+ S.stage='aiFeedback';render();
+}
+function nextQ(){
+ S.attempt++;
+ if(S.qIndex+1>=QS().length){S.stage='done';render();return;}
+ S.qIndex++;S.answer='';S.aiDemo=null;resetVs();S.stage='ask';render();
+}
+function restart(){
+ S.attempt++;S.stage='intro';S.track=null;S.qIndex=0;S.answer='';S.scores=[null,null,null,null];S.aiDemo=null;S.voiceError='';S.listening=false;resetVs();
+ try{S.recog&&S.recog.stop();}catch(e){}
+ try{window.speechSynthesis&&window.speechSynthesis.cancel();}catch(e){}
+ render();
+}
+function scoreBlock(label,score,of){return `<p class="score-label">${label}</p><div class="score-row"><span class="score-num">${score}</span><span class="score-of">${of||'من 10'}</span></div><div class="progress"><div style="width:${score*10}%"></div></div>`;}
+function feedbackBlocks(fb,workedTitle,missingTitle){
+ let h='';
+ if(fb.verdict)h+=`<p class="verdict">${esc(fb.verdict)}</p>`;
+ if(fb.worked&&fb.worked.length)h+=`<div class="block"><p class="block-title good">${workedTitle}</p><ul class="list">${fb.worked.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`;
+ if(fb.missing&&fb.missing.length)h+=`<div class="block"><p class="block-title missing">${missingTitle}</p><ul class="list">${fb.missing.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`;
+ if(fb.errors&&fb.errors.length)h+=`<div class="block"><p class="block-title missing">أخطاء لغوية لقيناها في إجابتك</p><ul class="list">${fb.errors.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`;
+ if(fb.tip)h+=`<div class="callout note"><b>نصيحة</b>${esc(fb.tip)}</div>`;
+ return h;
+}
+function render(){
+ const done=S.scores.filter(Boolean);
+ const avg=done.length?Math.round((done.reduce((a,r)=>a+r.content.score,0)/done.length)*10)/10:0;
+ const dScores=done.map(d=>d.delivery&&d.delivery.score).filter(s=>typeof s==='number');
+ const dAvg=dScores.length?Math.round((dScores.reduce((a,s)=>a+s,0)/dScores.length)*10)/10:null;
+ let h=`<div class="card">
+ <h1>اتمرن على مقابلة كول سنتر</h1>
+ <p class="fact">نسخة ٤ · تقييم على جهازك</p>
+ <p class="intro">أسئلة حقيقية من مقابلات خدمة العملاء، بالعربي أو بالإنجليزي. جاوب بصوتك أو بكتابتك، وهتاخد تقييم للمحتوى، ولطريقة كلامك لو جاوبت بصوتك.</p>
+ <div class="callout"><b>إيه اللي حقيقي وإيه اللي لسه؟</b>
+ حقيقي: التقييم الفوري شغال على جهازك. إجابتك بتتقرا وتتحسب هنا جوه الصفحة، ومش بتتبعت لأي خدمة بره.
+ ولو جاوبت بصوتك، هتاخد درجة تانية لطريقة كلامك: السرعة وكلمات الحشو والوقفات، وده كمان بيتحسب على جهازك.
+ المايك شغال هنا: أول مرة هيطلب الإذن، اقبله. تحويل الكلام لنص بيتم عن طريق خدمة الصوت بتاعة المتصفح نفسه.
+ وفي مثال تقييم بذكاء اصطناعي حقيقي، بس على إجابة وهمية جاهزة في الكود، عشان تشوف شكل التقييم الكامل من غير ما تبعت كلامك.
+ </div>`;
+ if(S.stage==='intro'){
+  h+=`<p class="group-label">إزاي التجربة شغالة</p><h2>هتعمل إيه بالظبط</h2>
+  <ol class="steps">
+  <li>تختار لغة المقابلة: عربي أو إنجليزي. أغلب مقابلات الكول سنتر بتتم بالإنجليزي، فاتمرن على اللغة اللي هتتقابل بيها.</li>
+  <li>هيظهرلك سؤال واحد في المرة، زي المقابلة الحقيقية.</li>
+  <li>اقرا التنبيه اللي فوق خانة الإجابة، وبعدين اكتب إجابة وهمية أو عامة من غير بيانات شخصية.</li>
+  <li>هتاخد درجة من 10 على المحتوى على طول، ولو جاوبت بصوتك هتاخد درجة تانية على طريقة كلامك.</li>
+  <li>لو عايز تشوف شكل التقييم بالذكاء الاصطناعي، فيه مثال جاهز على إجابة وهمية.</li>
+  <li>في الآخر هتشوف مجموعك الكلي وتقرير قصير بتركز على إيه.</li>
+  </ol>
+  <div class="track-row">
+  <button class="btn" onclick="S.track='ar';S.stage='ask';render()">ابدأ بالعربي</button>
+  <button class="btn" onclick="S.track='en';S.stage='ask';render()">ابدأ بالإنجليزي English</button>
+  </div>`;
+ }else if(S.stage==='ask'){
+  const qq=q(),isEn=S.track==='en';
+  h+=`<p class="group-label">سؤال ${S.qIndex+1} من ${QS().length} · ${isEn?'English':'عربي'}</p>
+  <div class="progress"><div style="width:${(S.qIndex/QS().length)*100}%"></div></div>
+  <p class="q-text ${isEn?'en':''}">${esc(qq.text)}</p>
+  ${speakOk?`<button class="btn ghost" style="width:auto" onclick="speakQ()">🔊 اسمع السؤال</button>`:''}
+  <p class="hint">${esc(qq.hint)}</p>
+  <div class="callout"><b>قبل ما تكتب: استخدم إجابة وهمية بس</b>
+  متكتبش اسمك الحقيقي، ولا سيرة ذاتية، ولا اسم شركة أو عميل حقيقي، ولا أي بيانات شخصية.
+  إجابتك بتتقيّم هنا على جهازك ومش بتتبعت لأي حد، بس الأفضل تتمرن على إجابة عامة أو وهمية.
+  </div>
+  <div class="voice-row">
+  <button class="btn ${S.listening?'mic-on':''}" onclick="${S.listening?'stopListening()':'startListening()'}">${S.listening?'⏹ وقّف التسجيل':'🎙️ اتكلم بدل ما تكتب'}</button>
+  ${S.listening?`<span class="live">بيسمعك… اتكلم عادي</span>`:''}
+  </div>
+  <p class="voice-note">أول مرة تستخدم المايك هيطلب الإذن، اقبله. تحويل الكلام لنص بيتم في المتصفح، وإجابتك بتتقيّم على جهازك.</p>
+  ${S.voiceError?`<p class="voice-error">${esc(S.voiceError)}</p>`:''}
+  <textarea id="answer" class="answer" ${isEn?'dir="ltr"':''} rows="5" placeholder="اكتب إجابتك هنا (إجابة وهمية أو عامة، من غير بيانات شخصية)..." oninput="S.answer=this.value;document.getElementById('wcount').textContent=words(this.value)+' كلمة';var sb=document.getElementById('submitbtn');if(sb)sb.disabled=words(this.value)===0">${esc(S.answer)}</textarea>
+  <div class="count" id="wcount">${words(S.answer)} كلمة</div>
+  <button class="btn" id="submitbtn" onclick="submit()" ${words(S.answer)===0?'disabled':''}>قيّم إجابتي</button>
+  <details class="model"><summary>شوف الإجابة الوهمية اللي بتتبعت في مثال الـAI</summary><p class="${isEn?'en-ltr':''}">${esc(qq.demo)}</p><p class="hint">دي إجابة مكتوبة في الكود، مش إجابتك، ودي الوحيدة اللي بتطلع من الصفحة.</p></details>
+  <button class="btn ghost" onclick="runAiDemo()">شوف مثال تقييم ذكاء اصطناعي على الإجابة الوهمية</button>`;
+ }else if(S.stage==='thinking'){
+  h+=`<p class="group-label">بيقيّم الإجابة الوهمية</p>
+  <p class="thinking">بياخد الإجابة الوهمية ويقيّمها زي مقابلة حقيقية…</p>
+  <div class="dots"><span></span><span></span><span></span></div>
+  <p class="hint">بياخد من 5 لـ 20 ثانية عادةً. إجابتك إنت مش بتتبعت في الخطوة دي.</p>`;
+ }else if(S.stage==='aiFeedback'&&S.aiDemo){
+  const fb=S.aiDemo.feedback,isEn=S.track==='en';
+  h+=`<p class="group-label">مثال تقييم بالذكاء الاصطناعي</p>
+  <span class="badge ${S.aiDemo.cached?'':'ai'}">${S.aiDemo.cached?'مثال محفوظ (خدمة الـAI مش متاحة دلوقتي)':'تقييم ذكاء اصطناعي حقيقي على إجابة وهمية'}</span>
+  <details class="model"><summary>الإجابة الوهمية اللي اتقيّمت</summary><p class="${isEn?'en-ltr':''}">${esc(q().demo)}</p></details>
+  ${scoreBlock('',fb.score)}
+  ${feedbackBlocks(fb,'اللي زبط في الإجابة','اللي ينقصها')}
+  <p class="hint">ده مثال بس. لما تجاوب إنت، التقييم بيتم على جهازك ومش بيتبعت.</p>
+  <button class="btn" onclick="S.stage='ask';render()">ارجع لسؤالك</button>`;
+ }else if(S.stage==='feedback'){
+  const cur=S.scores[S.qIndex],c=cur.content,d=cur.delivery,isEn=S.track==='en';
+  h+=`<p class="group-label">نتيجة سؤال ${S.qIndex+1} من ${QS().length}</p>
+  <span class="badge">تقييم محلي تقريبي على جهازك</span>
+  <p class="hint">التقييم المحلي بيقيس وجود العناصر المهمة في كلامك وبيظهرلك الدليل من إجابتك، مش فهم كامل زي مقيّم بشري.</p>
+  ${scoreBlock('محتوى الإجابة',c.score)}
+  ${feedbackBlocks(c,'اللي زبط في إجابتك','اللي ينقصك المرة الجاية')}`;
+  if(d&&!d.insufficient&&d.score!==null){
+   h+=`<div class="delivery">${scoreBlock('طريقة الكلام (اتقاست من صوتك)',d.score)}<ul class="list">${d.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`;
+  }else if(d&&d.insufficient){
+   h+=`<p class="hint">${esc(d.notes[0])}</p>`;
+  }else{
+   h+=`<p class="hint">درجة طريقة الكلام بتظهر لما تجاوب بصوتك بالمايك.</p>`;
+  }
+  h+=`<details class="model"><summary>شوف إجابة نموذجية للسؤال ده</summary><p class="${isEn?'en-ltr':''}">${esc(q().model)}</p></details>
+  <button class="btn" onclick="nextQ()">${S.qIndex+1>=QS().length?'شوف نتيجتك النهائية':'السؤال اللي بعده'}</button>
+  <button class="btn ghost" onclick="runAiDemo()">شوف شكل تقييم الـAI على إجابة وهمية</button>`;
+ }else if(S.stage==='done'){
+  const uniq=a=>[...new Set(a.filter(Boolean))];
+  const wk=uniq(done.flatMap(r=>r.content.worked)).slice(0,3);
+  const ms=uniq(done.flatMap(r=>r.content.missing)).slice(0,3);
+  h+=`<p class="group-label">النتيجة النهائية</p>
+  ${scoreBlock('',avg,'من 10 متوسط')}
+  <p>${QS().map((_,i)=>`سؤال ${i+1}: ${S.scores[i]?S.scores[i].content.score:'—'}`).join(' · ')}</p>
+  ${dAvg!==null?`<p>متوسط طريقة الكلام: ${dAvg} من 10</p>`:''}
+  <p>${finalVerdict(avg)}</p>
+  ${wk.length?`<div class="block"><p class="block-title good">أقوى حاجة عندك</p><ul class="list">${wk.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`:''}
+  ${ms.length?`<div class="block"><p class="block-title missing">أهم حاجة تتحسن فيها</p><ul class="list">${ms.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`:''}
+  <div class="block"><p class="block-title">خطتك للتمرين</p><ol class="steps">${GENERAL_TIPS.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div>
+  <button class="btn secondary" onclick="restart()">جرب من الأول</button>`;
+ }
+ h+=`<p class="group-label" style="margin-top:22px">النسخة الكاملة هتضيف إيه</p>
+ <ol class="steps">
+ <li>تقييم بذكاء اصطناعي حقيقي على إجابتك إنت، مع ضوابط واضحة لحماية البيانات.</li>
+ <li>مقابلة فيديو بكاميرا ومحاور بشكل حقيقي يسألك ويرد عليك.</li>
+ <li>تقرير محفوظ تتابع بيه تقدمك أسبوع بأسبوع (محتاج حساب وقاعدة بيانات).</li>
+ <li>مجالات تانية غير الكول سنتر: مبيعات، محاسبة، تكنولوجيا.</li>
+ <li>نسخة للشركات والجامعات: تقرير للمدرب عن مجموعة متدربين.</li>
+ </ol>
+ <p class="closing">نسخة تجريبية للعرض، نوفمبر 2026. إجاباتك بتتقيّم على جهازك، ومفيش تسجيل دخول ومفيش حاجة بتتخزن.</p></div>`;
+ app.innerHTML=h;
+ window.scrollTo(0,0);
+}
+render();
+</script>
+</body>
+</html>
